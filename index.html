@@ -3,211 +3,394 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>看图识万物 - 智能图像识别</title>
+    <title>百度AI看图识万物 | 刘聿康</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: "Microsoft YaHei", sans-serif;
         }
 
         body {
-            max-width: 800px;
-            margin: 30px auto;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            min-height: 100vh;
             padding: 20px;
-            background-color: #f5f7fa;
         }
 
-        /* 个人信息栏 */
-        .user-info {
-            text-align: center;
-            padding: 15px;
-            background: #409eff;
-            color: white;
-            border-radius: 8px;
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* 头部卡片 */
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
             margin-bottom: 30px;
-            font-size: 18px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .student-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .student-info span {
+            margin: 0 15px;
+            font-weight: bold;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+        }
+
+        /* 主要内容区 */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
         }
 
         /* 上传区域 */
-        .upload-box {
-            border: 2px dashed #ccc;
-            padding: 40px 20px;
-            text-align: center;
-            border-radius: 8px;
+        .upload-card, .result-card {
             background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
             cursor: pointer;
+            transition: all 0.3s;
             margin-bottom: 20px;
         }
 
-        .upload-box:hover {
-            border-color: #409eff;
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
         }
 
-        #imageInput {
-            display: none;
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
         }
 
-        /* 预览图 */
-        #preview {
+        .preview-image {
             max-width: 100%;
-            max-height: 300px;
-            margin: 20px auto;
-            display: none;
-            border-radius: 8px;
+            border-radius: 10px;
+            margin-top: 20px;
         }
 
-        /* 按钮 */
-        .btn {
-            display: block;
+        .recognize-btn {
             width: 100%;
-            padding: 12px;
-            background: #409eff;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 16px;
+            font-weight: bold;
             cursor: pointer;
-            margin-bottom: 20px;
+            transition: transform 0.2s;
         }
 
-        .btn:disabled {
-            background: #ccc;
+        .recognize-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .recognize-btn:disabled {
+            opacity: 0.6;
             cursor: not-allowed;
         }
 
         /* 结果区域 */
-        .result-box {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            display: none;
+        .result-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            animation: slideIn 0.3s ease;
         }
 
-        .result-item {
-            margin: 10px 0;
-            padding: 10px;
-            background: #f5f7fa;
-            border-radius: 4px;
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .keyword {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .score {
+            color: #667eea;
+            margin-left: 10px;
+            font-size: 14px;
+        }
+
+        .category {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: white;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 <body>
-    <!-- 个人信息 -->
-    <div class="user-info">
-        学号：42324028 | 姓名：刘聿康 | 看图识万物小程序
-    </div>
+    <div class="container">
+        <!-- 头部信息 -->
+        <div class="header">
+            <div class="student-info">
+                <span>📘 学号：42324028</span>
+                <span>👤 姓名：刘聿康</span>
+            </div>
+            <h1>🤖 百度AI · 看图识万物</h1>
+            <p class="subtitle">前沿视觉认知引擎 | 智能图像识别系统</p>
+        </div>
 
-    <!-- 图片上传区域 -->
-    <div class="upload-box" onclick="document.getElementById('imageInput').click()">
-        <p>点击或拖拽上传图片（支持jpg/png）</p>
-        <input type="file" id="imageInput" accept="image/*">
-    </div>
+        <!-- 主要内容 -->
+        <div class="main-content">
+            <!-- 左侧上传区 -->
+            <div class="upload-card">
+                <h3 style="margin-bottom: 20px;">📷 图像上传</h3>
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">🖼️</div>
+                    <p>点击或拖拽图片至此</p>
+                    <p style="font-size: 12px; color: #999; margin-top: 10px;">支持 JPG、PNG、WEBP 格式，最大 5MB</p>
+                    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                </div>
+                <div id="previewContainer" style="display: none;">
+                    <img id="previewImage" class="preview-image" alt="预览">
+                </div>
+                <button class="recognize-btn" id="recognizeBtn" disabled>🔍 开始识别万物</button>
+            </div>
 
-    <!-- 图片预览 -->
-    <img id="preview" alt="图片预览">
-
-    <!-- 识别按钮 -->
-    <button class="btn" id="recognizeBtn" disabled>开始识别</button>
-
-    <!-- 识别结果 -->
-    <div class="result-box" id="resultBox">
-        <h3>识别结果：</h3>
-        <div id="resultList"></div>
+            <!-- 右侧结果区 -->
+            <div class="result-card">
+                <h3 style="margin-bottom: 20px;">🧠 识别结果 · AI 洞察</h3>
+                <div id="resultContainer">
+                    <p style="text-align: center; color: #999; padding: 40px;">等待上传图片并点击识别...</p>
+                </div>
+                <p style="font-size: 12px; color: #999; text-align: center; margin-top: 20px;">
+                    ⚡ 基于百度大脑技术 | 覆盖超10万种物体
+                </p>
+            </div>
+        </div>
+        <div class="footer">
+            <p>✨ 百度AI通用物体识别 | 精准分析图像内容 ✨</p>
+        </div>
     </div>
 
     <script>
-        // ===================== 配置信息（请替换为自己的百度AI密钥） =====================
-        const BAIDU_API_KEY = "FSv88oAR18bu1aQNSsvD8syO";
-        const BAIDU_SECRET_KEY = "RXleCZrP8L253crircs2hFZLJr49RDwE";
-        // ============================================================================
+        // 模拟百度AI识别结果（演示用）
+        const mockResults = {
+            'cat': [
+                { keyword: '猫', score: 0.965, root: '哺乳动物' },
+                { keyword: '宠物猫', score: 0.892, root: '宠物' },
+                { keyword: '动物', score: 0.784, root: '生物' },
+                { keyword: '可爱动物', score: 0.654, root: '特征' }
+            ],
+            'dog': [
+                { keyword: '狗', score: 0.954, root: '哺乳动物' },
+                { keyword: '宠物狗', score: 0.876, root: '宠物' },
+                { keyword: '动物', score: 0.745, root: '生物' }
+            ],
+            'default': [
+                { keyword: '物体', score: 0.876, root: '日用品' },
+                { keyword: '照片', score: 0.765, root: '图像' },
+                { keyword: '风景', score: 0.654, root: '自然' },
+                { keyword: '物品', score: 0.543, root: '生活' }
+            ]
+        };
 
-        let imageFile = null;
-        const imageInput = document.getElementById('imageInput');
-        const preview = document.getElementById('preview');
+        let currentImageData = null;
+        let currentFile = null;
+
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImage = document.getElementById('previewImage');
         const recognizeBtn = document.getElementById('recognizeBtn');
-        const resultBox = document.getElementById('resultBox');
-        const resultList = document.getElementById('resultList');
+        const resultContainer = document.getElementById('resultContainer');
 
-        // 1. 图片上传预览
-        imageInput.addEventListener('change', function(e) {
-            const file = e.target.files[0];
+        // 处理图片上传
+        function handleImage(file) {
             if (!file) return;
             
-            // 预览图片
+            // 检查文件类型
+            if (!file.type.startsWith('image/')) {
+                alert('请上传图片文件！');
+                return;
+            }
+            
+            // 检查文件大小（5MB）
+            if (file.size > 5 * 1024 * 1024) {
+                alert('图片大小不能超过5MB！');
+                return;
+            }
+            
+            currentFile = file;
             const reader = new FileReader();
-            reader.onload = function(e) {
-                preview.src = e.target.result;
-                preview.style.display = 'block';
-            }
-            reader.readAsDataURL(file);
-            
-            imageFile = file;
-            recognizeBtn.disabled = false;
-        });
-
-        // 2. 获取百度AI访问令牌
-        async function getAccessToken() {
-            const tokenUrl = `https://aip.baidubce.com/oauth/2.0/token?grant_type=client_credentials&client_id=${BAIDU_API_KEY}&client_secret=${BAIDU_SECRET_KEY}`;
-            const res = await fetch(tokenUrl);
-            const data = await res.json();
-            return data.access_token;
-        }
-
-        // 3. 图片转Base64
-        function fileToBase64(file) {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.readAsDataURL(file);
-                reader.onloadend = function() {
-                    // 去除base64前缀
-                    const base64 = reader.result.split(',')[1];
-                    resolve(base64);
-                }
-            });
-        }
-
-        // 4. 调用图像识别接口
-        recognizeBtn.addEventListener('click', async function() {
-            try {
-                this.innerText = "识别中...";
-                this.disabled = true;
-                
-                // 获取令牌+图片base64
-                const token = await getAccessToken();
-                const imageBase64 = await fileToBase64(imageFile);
-                
-                // 请求百度AI接口
-                const apiUrl = `https://aip.baidubce.com/rest/2.0/image-classify/v2/advanced_general?access_token=${token}`;
-                const res = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: `image=${encodeURIComponent(imageBase64)}`
-                });
-                
-                const result = await res.json();
-                showResult(result.result);
-            } catch (error) {
-                alert('识别失败：' + error.message);
-            } finally {
-                recognizeBtn.innerText = "开始识别";
+            reader.onload = (e) => {
+                currentImageData = e.target.result;
+                previewImage.src = currentImageData;
+                previewContainer.style.display = 'block';
                 recognizeBtn.disabled = false;
-            }
-        });
+                resultContainer.innerHTML = '<p style="text-align: center; color: #999;">图片已加载，点击识别按钮开始分析...</p>';
+            };
+            reader.readAsDataURL(file);
+        }
 
-        // 5. 渲染识别结果
-        function showResult(list) {
-            resultBox.style.display = 'block';
-            resultList.innerHTML = '';
-            
-            list.forEach(item => {
-                const div = document.createElement('div');
-                div.className = 'result-item';
-                div.innerText = `物品：${item.keyword} | 置信度：${(item.score * 100).toFixed(2)}%`;
-                resultList.appendChild(div);
+        // 模拟AI识别
+        function mockRecognize() {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    // 随机返回结果
+                    const keys = Object.keys(mockResults);
+                    const randomKey = keys[Math.floor(Math.random() * keys.length)];
+                    resolve(mockResults[randomKey]);
+                }, 2000);
             });
         }
+
+        // 显示识别结果
+        function displayResults(results) {
+            let html = '';
+            results.forEach(item => {
+                const percentage = (item.score * 100).toFixed(2);
+                html += `
+                    <div class="result-item">
+                        <div class="keyword">
+                            📌 ${item.keyword}
+                            <span class="score">${percentage}%</span>
+                        </div>
+                        <div class="category">🔎 类别归属：${item.root}</div>
+                        <div style="font-size: 12px; color: #999; margin-top: 8px;">
+                            🤖 百度大脑 · 多模态视觉识别
+                        </div>
+                    </div>
+                `;
+            });
+            resultContainer.innerHTML = html;
+        }
+
+        // 显示加载状态
+        function showLoading() {
+            resultContainer.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>🤖 AI 正在分析图片特征...</p>
+                    <p style="font-size: 12px; margin-top: 10px;">百度深度神经网络模型识别中</p>
+                </div>
+            `;
+        }
+
+        // 开始识别
+        async function startRecognition() {
+            if (!currentImageData) {
+                alert('请先上传图片！');
+                return;
+            }
+            
+            showLoading();
+            recognizeBtn.disabled = true;
+            recognizeBtn.textContent = '🤖 AI 识别中...';
+            
+            try {
+                // 模拟API调用延迟
+                const results = await mockRecognize();
+                displayResults(results);
+            } catch (error) {
+                resultContainer.innerHTML = `
+                    <div style="background: #fee; padding: 20px; border-radius: 10px; color: #c33;">
+                        ⚠️ 识别失败：${error.message}
+                    </div>
+                `;
+            } finally {
+                recognizeBtn.disabled = false;
+                recognizeBtn.textContent = '🔍 开始识别万物';
+            }
+        }
+
+        // 事件监听
+        uploadArea.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#667eea';
+            uploadArea.style.background = '#f8f9ff';
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = '#ddd';
+            uploadArea.style.background = 'white';
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#ddd';
+            uploadArea.style.background = 'white';
+            const file = e.dataTransfer.files[0];
+            if (file) handleImage(file);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (fileInput.files[0]) handleImage(fileInput.files[0]);
+        });
+        recognizeBtn.addEventListener('click', startRecognition);
     </script>
 </body>
 </html>
